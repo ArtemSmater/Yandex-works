@@ -12,8 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.playlistmaker.App
 import com.example.playlistmaker.databinding.SettingsFragmentBinding
-import com.example.playlistmaker.presentation.utils.IntentFactory
-import com.example.playlistmaker.presentation.viewmodelutils.ViewModelFactory
+import com.example.playlistmaker.presentation.utils.factories.IntentFactory
+import com.example.playlistmaker.presentation.utils.factories.ViewModelFactory
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

@@ -18,9 +18,9 @@ import androidx.navigation.fragment.findNavController
 import com.example.playlistmaker.App
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.SearchFragmentBinding
-import com.example.playlistmaker.domain.entities.Track
-import com.example.playlistmaker.presentation.utils.hideKeyboard
-import com.example.playlistmaker.presentation.viewmodelutils.ViewModelFactory
+import com.example.playlistmaker.presentation.entities.ParcelableTrack
+import com.example.playlistmaker.presentation.utils.extensions.clearFocusAndHideKeyboard
+import com.example.playlistmaker.presentation.utils.factories.ViewModelFactory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,7 +37,7 @@ class SearchFragment : Fragment() {
     private val trackAdapter by lazy {
         TrackAdapter {
             if (getClickPermission()) {
-                viewModel.uiAction(SearchUiAction.TrackClicked(it))
+                viewModel.uiAction(SearchUiActions.TrackClicked(it))
             }
         }
     }
@@ -45,7 +45,7 @@ class SearchFragment : Fragment() {
     private val cacheAdapter by lazy {
         TrackAdapter {
             if (getClickPermission()) {
-                viewModel.uiAction(SearchUiAction.TrackClicked(it))
+                viewModel.uiAction(SearchUiActions.TrackClicked(it))
             }
         }
     }
@@ -124,33 +124,33 @@ class SearchFragment : Fragment() {
             etSearch.doOnTextChanged { text, _, _, _ ->
                 ivClear.isVisible = !text.isNullOrEmpty()
                 viewModel.uiAction(
-                    SearchUiAction.FieldChanged(etSearch.isFocused, text)
+                    SearchUiActions.FieldChanged(etSearch.isFocused, text)
                 )
             }
 
             etSearch.onFocusChangeListener = View.OnFocusChangeListener { view, bool ->
                 viewModel.uiAction(
-                    SearchUiAction.FieldChanged(bool, (view as EditText).text.toString())
+                    SearchUiActions.FieldChanged(bool, (view as EditText).text.toString())
                 )
             }
 
             btnToClearCache.setOnClickListener {
-                viewModel.uiAction(SearchUiAction.ClearHistory)
+                viewModel.uiAction(SearchUiActions.ClearHistory)
             }
 
             btnToUpload.setOnClickListener {
-                viewModel.uiAction(SearchUiAction.RetryQuery)
+                viewModel.uiAction(SearchUiActions.RetryQuery)
             }
 
             ivClear.setOnClickListener {
-                viewModel.uiAction(SearchUiAction.FieldChanged(false, null))
+                viewModel.uiAction(SearchUiActions.FieldChanged(false, null))
             }
         }
     }
 
-    private fun checkScreenEffect(state: SearchUiEffect) {
+    private fun checkScreenEffect(state: SearchUiEffects) {
         when (state) {
-            is SearchUiEffect.OpenPlayer -> {
+            is SearchUiEffects.OpenPlayer -> {
                 findNavController().navigate(
                     SearchFragmentDirections.actionSearchFragmentToPlayerFragment(state.track)
                 )
@@ -158,25 +158,25 @@ class SearchFragment : Fragment() {
         }
     }
 
-    private fun checkScreenState(state: SearchUiState) {
+    private fun checkScreenState(state: SearchUiStates) {
         when (state) {
-            is SearchUiState.Initial -> {
+            is SearchUiStates.Initial -> {
                 showInitialScreen()
             }
 
-            is SearchUiState.Loading -> {
+            is SearchUiStates.Loading -> {
                 showLoadingScreen()
             }
 
-            is SearchUiState.WebTracks -> {
+            is SearchUiStates.WebTracks -> {
                 showTracksScreen(state.tracks)
             }
 
-            is SearchUiState.HistoryTracks -> {
+            is SearchUiStates.HistoryTracks -> {
                 showCacheScreen(state.tracks)
             }
 
-            is SearchUiState.Error -> {
+            is SearchUiStates.Error -> {
                 showErrorScreen(state.error)
             }
         }
@@ -191,7 +191,7 @@ class SearchFragment : Fragment() {
         checkErrorState(SearchFragmentErrors.HideSearchErrors)
     }
 
-    private fun showCacheScreen(tracks: List<Track>) {
+    private fun showCacheScreen(tracks: List<ParcelableTrack>) {
         binding.pbSearch?.isVisible = false
         cacheAdapter.submitList(tracks)
         trackAdapter.submitList(emptyList())
@@ -200,14 +200,14 @@ class SearchFragment : Fragment() {
     }
 
     private fun showLoadingScreen() {
-        binding.etSearch.hideKeyboard(requireActivity())
+        binding.etSearch.clearFocusAndHideKeyboard()
         binding.pbSearch?.isVisible = true
         trackAdapter.submitList(emptyList())
         cacheVisibility(false)
         checkErrorState(SearchFragmentErrors.HideSearchErrors)
     }
 
-    private fun showTracksScreen(tracks: List<Track>) {
+    private fun showTracksScreen(tracks: List<ParcelableTrack>) {
         binding.pbSearch?.isVisible = false
         trackAdapter.submitList(tracks)
         cacheVisibility(false)
@@ -279,9 +279,8 @@ class SearchFragment : Fragment() {
     }
 
     private fun defaultField(editText: EditText) {
-        editText.hideKeyboard(requireActivity())
+        editText.clearFocusAndHideKeyboard()
         editText.setText("")
-        editText.clearFocus()
     }
 
     private fun setAdapters() {

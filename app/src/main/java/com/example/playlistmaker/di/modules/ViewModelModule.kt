@@ -1,6 +1,8 @@
 package com.example.playlistmaker.di.modules
 
 import com.example.playlistmaker.di.annotations.ViewModelKey
+import com.example.playlistmaker.presentation.ui.creator.CreatePlaylistViewModel
+import com.example.playlistmaker.presentation.ui.creator.CreatePlaylistViewModelCreator
 import com.example.playlistmaker.presentation.ui.media.children.favourite.FavouriteViewModel
 import com.example.playlistmaker.presentation.ui.media.children.favourite.FavouriteViewModelCreator
 import com.example.playlistmaker.presentation.ui.media.children.playlist.PlaylistViewModel
@@ -11,7 +13,7 @@ import com.example.playlistmaker.presentation.ui.search.SearchViewModel
 import com.example.playlistmaker.presentation.ui.search.SearchViewModelCreator
 import com.example.playlistmaker.presentation.ui.settings.SettingsViewModel
 import com.example.playlistmaker.presentation.ui.settings.SettingsViewModelCreator
-import com.example.playlistmaker.presentation.viewmodelutils.ViewModelCreator
+import com.example.playlistmaker.presentation.utils.factories.ViewModelCreator
 import dagger.Binds
 import dagger.Module
 import dagger.multibindings.IntoMap
@@ -43,4 +45,9 @@ interface ViewModelModule {
     @IntoMap
     @ViewModelKey(PlaylistViewModel::class)
     fun bindPlaylistViewModelCreator(creator: PlaylistViewModelCreator): ViewModelCreator
+
+    @Binds
+    @IntoMap
+    @ViewModelKey(CreatePlaylistViewModel::class)
+    fun bindCreatePlaylistViewModel(creator: CreatePlaylistViewModelCreator): ViewModelCreator
 }

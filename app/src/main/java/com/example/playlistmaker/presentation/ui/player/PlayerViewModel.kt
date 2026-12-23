@@ -3,25 +3,32 @@ package com.example.playlistmaker.presentation.ui.player
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.HandlerThread
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.playlistmaker.domain.entities.Track
 import com.example.playlistmaker.domain.usecases.CheckFavouriteTrackUseCase
+import com.example.playlistmaker.domain.usecases.GetPlaylistListUseCase
 import com.example.playlistmaker.domain.usecases.ToggleFavouriteUseCase
+import com.example.playlistmaker.domain.usecases.UpdatePlaylistUseCase
+import com.example.playlistmaker.presentation.entities.ParcelablePlaylist
+import com.example.playlistmaker.presentation.entities.ParcelableTrack
 import com.example.playlistmaker.presentation.ui.player.PlayerStates.DEFAULT
 import com.example.playlistmaker.presentation.ui.player.PlayerStates.PAUSED
 import com.example.playlistmaker.presentation.ui.player.PlayerStates.PLAYING
 import com.example.playlistmaker.presentation.ui.player.PlayerStates.PREPARED
-import com.example.playlistmaker.presentation.utils.millsToMins
+import com.example.playlistmaker.presentation.utils.extensions.millsToMins
+import com.example.playlistmaker.presentation.utils.extensions.toDomainPlaylist
+import com.example.playlistmaker.presentation.utils.extensions.toDomainTrack
+import com.example.playlistmaker.presentation.utils.extensions.toParcelablePlaylistList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.android.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -32,12 +39,14 @@ class PlayerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val mediaPlayerFactory: () -> MediaPlayer,
     checkFavouriteTrackUseCase: CheckFavouriteTrackUseCase,
-    private val toggleFavouriteUseCase: ToggleFavouriteUseCase
+    private val toggleFavouriteUseCase: ToggleFavouriteUseCase,
+    private val getPlaylistListUseCase: GetPlaylistListUseCase,
+    private val updatePlaylistUseCase: UpdatePlaylistUseCase
 ) : ViewModel() {
 
     private lateinit var mediaPlayer: MediaPlayer
 
-    private val track: Track = checkNotNull(savedStateHandle["track"]) {
+    private val track: ParcelableTrack = checkNotNull(savedStateHandle["track"]) {
         "Track was not passed to PlayerViewModel"
     }
     private val playerThread = HandlerThread("Player thread").apply {
@@ -57,35 +66,88 @@ class PlayerViewModel @Inject constructor(
 
     // for ui state subscribers
     val favouriteObservable = checkFavouriteTrackUseCase(track.trackId)
-    private val _playerViewModelState = MutableStateFlow<PlayerUiState>(PlayerUiState.Initial)
-    val state = _playerViewModelState.asStateFlow()
+    private val _state = MutableStateFlow<PlayerUiState>(PlayerUiState.Initial)
+    val state = _state.asStateFlow()
+
+    private val _playlists = MutableStateFlow<List<ParcelablePlaylist>>(emptyList())
+    val playlists = _playlists.asStateFlow()
+
+    private val _effect = MutableSharedFlow<PlayerUiEffects>(extraBufferCapacity = 1)
+    val effect = _effect.asSharedFlow()
 
     init {
         coroutineScope.launch {
             mediaPlayer = mediaPlayerFactory()
             preparePlayer()
         }
+
+        viewModelScope.launch {
+            getPlaylistListUseCase().collect { playlists ->
+                _playlists.value = playlists.toParcelablePlaylistList()
+            }
+        }
     }
 
-    fun uiAction(action: PlayerUiAction) {
+    fun uiAction(action: PlayerUiActions) {
         when (action) {
-            is PlayerUiAction.Play,
-            is PlayerUiAction.Pause -> {
+            is PlayerUiActions.Play,
+            is PlayerUiActions.Pause -> {
                 playerControlJob?.cancel()
                 playerControlJob = coroutineScope.launch {
                     when (action) {
-                        is PlayerUiAction.Play -> playbackControl()
-                        is PlayerUiAction.Pause -> checkPlaying()
+                        is PlayerUiActions.Play -> playbackControl()
+                        is PlayerUiActions.Pause -> checkPlaying()
                     }
                 }
             }
 
-            is PlayerUiAction.ToggleFavourite -> {
+            is PlayerUiActions.ToggleFavourite -> {
                 viewModelScope.launch {
-                    toggleFavouriteUseCase(track)
+                    toggleFavouriteUseCase(track.toDomainTrack())
                 }
             }
+
+            is PlayerUiActions.ToggleBottomSheet -> {
+                _effect.tryEmit(PlayerUiEffects.ToggleBottomSheet)
+            }
+
+            is PlayerUiActions.AddToPlaylist -> {
+                viewModelScope.launch {
+                    if (isContains(action.playlist)) {
+                        _effect.emit(
+                            PlayerUiEffects.AddedToPlaylist(
+                                action.playlist.title,
+                                false
+                            )
+                        )
+                    } else {
+                        _effect.emit(PlayerUiEffects.ToggleBottomSheet)
+                        updatePlaylistUseCase(
+                            action.playlist.toDomainPlaylist(),
+                            track.toDomainTrack()
+                        )
+                        _effect.emit(
+                            PlayerUiEffects.AddedToPlaylist(
+                                action.playlist.title,
+                                true
+                            )
+                        )
+                    }
+                }
+            }
+
+            is PlayerUiActions.BackClicked -> {
+                _effect.tryEmit(PlayerUiEffects.CloseFragment)
+            }
+
+            is PlayerUiActions.CreatePlaylistClicked -> {
+                _effect.tryEmit(PlayerUiEffects.NavigateToCreate)
+            }
         }
+    }
+
+    private fun isContains(playlist: ParcelablePlaylist): Boolean {
+        return playlist.trackIds.contains(track.trackId.toInt())
     }
 
     private fun checkPlaying() {
@@ -101,11 +163,9 @@ class PlayerViewModel @Inject constructor(
     }
 
     private fun startProgressChecking() {
-        var counter = 0
         progressJob?.cancel()
         progressJob = coroutineScope.launch {
             while (isActive && playerState == PLAYING) {
-                Log.i("MY_TAG", "${counter++}")
                 sendNewProgress(getPlayerProgress())
                 delay(PLAYER_DELAY_VALUE.milliseconds)
             }
@@ -127,7 +187,7 @@ class PlayerViewModel @Inject constructor(
     private fun play() {
         mediaPlayer.start()
         playerState = PLAYING
-        _playerViewModelState.value = PlayerUiState.Playing(getPlayerProgress())
+        _state.value = PlayerUiState.Playing(getPlayerProgress())
         startProgressChecking()
 
     }
@@ -135,7 +195,7 @@ class PlayerViewModel @Inject constructor(
     private fun pause() {
         mediaPlayer.pause()
         playerState = PAUSED
-        _playerViewModelState.value = PlayerUiState.Paused(getPlayerProgress())
+        _state.value = PlayerUiState.Paused(getPlayerProgress())
         stopProgressChecking()
 
     }
@@ -143,25 +203,25 @@ class PlayerViewModel @Inject constructor(
     private fun setListeners() {
         mediaPlayer.setOnPreparedListener {
             playerState = PREPARED
-            _playerViewModelState.value = PlayerUiState.Prepared
+            _state.value = PlayerUiState.Prepared
         }
 
         mediaPlayer.setOnCompletionListener {
             playerState = PREPARED
             stopProgressChecking()
-            _playerViewModelState.value = PlayerUiState.Prepared
+            _state.value = PlayerUiState.Prepared
         }
 
         mediaPlayer.setOnErrorListener { _, _, _ ->
             stopProgressChecking()
             playerState = DEFAULT
-            _playerViewModelState.value = PlayerUiState.Error("Unable to play track!")
+            _state.value = PlayerUiState.Error("Unable to play track!")
             true
         }
     }
 
     private fun sendNewProgress(progress: String) {
-        _playerViewModelState.value = PlayerUiState.Playing(progress)
+        _state.value = PlayerUiState.Playing(progress)
     }
 
     private fun getPlayerProgress(): String {

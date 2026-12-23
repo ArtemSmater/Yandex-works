@@ -17,7 +17,7 @@ import com.example.playlistmaker.databinding.FragmentFavouriteBinding
 import com.example.playlistmaker.presentation.ui.media.MediaFragmentDirections
 import com.example.playlistmaker.presentation.ui.search.SearchFragment.Companion.CLICK_DELAY_VALUE
 import com.example.playlistmaker.presentation.ui.search.TrackAdapter
-import com.example.playlistmaker.presentation.viewmodelutils.ViewModelFactory
+import com.example.playlistmaker.presentation.utils.factories.ViewModelFactory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -82,14 +82,14 @@ class FavouriteFragment : Fragment() {
         }
     }
 
-    private fun renderScreen(state: FavouriteUiState) {
+    private fun renderScreen(state: FavouriteUiStates) {
         when (state) {
-            is FavouriteUiState.Content -> {
+            is FavouriteUiStates.Content -> {
                 showError(false)
                 adapter.submitList(state.tracks)
             }
 
-            is FavouriteUiState.Empty -> {
+            is FavouriteUiStates.Empty -> {
                 showError(true)
                 adapter.submitList(emptyList())
             }
@@ -103,13 +103,11 @@ class FavouriteFragment : Fragment() {
         }
     }
 
-    private fun renderEffect(effect: FavouriteUiEffect) {
+    private fun renderEffect(effect: FavouriteUiEffects) {
         when (effect) {
-            is FavouriteUiEffect.OpenPlayer -> {
+            is FavouriteUiEffects.OpenPlayer -> {
                 findNavController().navigate(
-                    MediaFragmentDirections.actionMediaFragmentToPlayerFragment(
-                        effect.track
-                    )
+                    MediaFragmentDirections.actionMediaFragmentToPlayerFragment(effect.track)
                 )
             }
         }

@@ -10,6 +10,17 @@
         android:orientation="vertical"
         tools:context=".presentation.ui.search.SearchFragment">
 
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/tbSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:title="@string/search"
+            app:titleTextAppearance="@style/YSMedium22_500"
+            app:titleTextColor="?attr/colorOnPrimary" />
+
         <LinearLayout
             android:id="@+id/llSearchContainer"
             android:layout_width="match_parent"
@@ -20,7 +31,7 @@
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/tbSearch">
 
             <EditText
                 android:id="@+id/etSearch"
@@ -78,7 +89,7 @@
             android:paddingTop="18dp"
             android:paddingBottom="12dp"
             android:text="@string/last_requests"
-            android:textAppearance="@style/YSMedium19Bold"
+            android:textAppearance="@style/YSMedium19_500"
             android:textColor="?attr/colorOnPrimary"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"

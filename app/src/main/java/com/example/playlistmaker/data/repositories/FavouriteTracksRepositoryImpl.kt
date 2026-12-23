@@ -3,8 +3,8 @@ package com.example.playlistmaker.data.repositories
 import com.example.playlistmaker.data.local.database.dao.FavouritesDao
 import com.example.playlistmaker.data.mapper.mapDomainToEntity
 import com.example.playlistmaker.data.mapper.mapEntityListToDomainList
-import com.example.playlistmaker.domain.entities.Track
-import com.example.playlistmaker.domain.repository.FavouriteTracksRepository
+import com.example.playlistmaker.domain.models.Track
+import com.example.playlistmaker.domain.repositories.FavouriteTracksRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject

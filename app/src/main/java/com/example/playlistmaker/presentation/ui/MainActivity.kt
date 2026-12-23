@@ -12,8 +12,8 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.ActivityMainBinding
-import com.example.playlistmaker.presentation.utils.FragmentTheme
-import com.example.playlistmaker.presentation.utils.checkTheme
+import com.example.playlistmaker.presentation.utils.extensions.FragmentTheme
+import com.example.playlistmaker.presentation.utils.extensions.checkTheme
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,72 +21,59 @@ class MainActivity : AppCompatActivity() {
         ActivityMainBinding.inflate(layoutInflater)
     }
 
+    private var isImeVisible = false
+    private var shouldShowBottomNavigation = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-            window.isNavigationBarContrastEnforced = false
-            v.updatePadding(top = bars.top, bottom = bars.bottom)
-            insets
-        }
-        checkTheme(FragmentTheme(lightSB = false, darkSB = true, lightNB = false, darkNB = true))
         setContentView(binding.root)
+        setupWindowInsets()
+        checkTheme(FragmentTheme(lightSB = false, darkSB = true, lightNB = false, darkNB = true))
         setupNavigationBar()
     }
 
+    private fun setupWindowInsets() {
+        window.isNavigationBarContrastEnforced = false
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val statusBars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
+            isImeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            view.updatePadding(top = statusBars.top)
+            updateBottomNavigationVisibility()
+            insets
+        }
+    }
+
+    private fun updateBottomNavigationVisibility() {
+        val visibility = if (shouldShowBottomNavigation && !isImeVisible) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+
+        binding.mainBottomNavigation.visibility = visibility
+        binding.mainDivider.visibility = visibility
+    }
+
     private fun setupNavigationBar() {
-        val navHostFragment = supportFragmentManager
-            .findFragmentById(R.id.mainFragmentContainer) as NavHostFragment
+        val navHostFragment = supportFragmentManager.findFragmentById(
+            R.id.mainFragmentContainer
+        ) as NavHostFragment
 
-        val navController = navHostFragment
-            .navController
-
-        binding.mainBottomNavigation
-            .setupWithNavController(navController)
-
+        val navController = navHostFragment.navController
+        binding.mainBottomNavigation.setupWithNavController(navController)
         setupDestinationListener(navController)
-        setToolbarNavigateListener(navController)
     }
 
     private fun setupDestinationListener(controller: NavController) {
         controller.addOnDestinationChangedListener { _, destination, _ ->
-            with(binding) {
-                val visibility = when (destination.id) {
-                    R.id.searchFragment -> {
-                        mainToolbar.setTitle(getString(R.string.search))
-                        mainToolbar.setNavigationIcon(null)
-                        View.VISIBLE
-                    }
-
-                    R.id.mediaFragment -> {
-                        mainToolbar.setTitle(getString(R.string.media))
-                        mainToolbar.setNavigationIcon(null)
-                        View.VISIBLE
-                    }
-
-                    R.id.settingsFragment -> {
-                        mainToolbar.setTitle(getString(R.string.settings))
-                        mainToolbar.setNavigationIcon(null)
-                        View.VISIBLE
-                    }
-
-                    else -> {
-                        mainToolbar.setTitle("")
-                        mainToolbar.setNavigationIcon(R.drawable.baseline_arrow_back_24)
-                        View.GONE
-                    }
-                }
-
-                mainBottomNavigation.visibility = visibility
-                mainDivider.visibility = visibility
+            shouldShowBottomNavigation = when (destination.id) {
+                R.id.searchFragment,
+                R.id.mediaFragment,
+                R.id.settingsFragment -> true
+                else -> false
             }
-        }
-    }
-
-    private fun setToolbarNavigateListener(controller: NavController) {
-        binding.mainToolbar.setNavigationOnClickListener {
-            controller.popBackStack()
+            updateBottomNavigationVisibility()
         }
     }
 }

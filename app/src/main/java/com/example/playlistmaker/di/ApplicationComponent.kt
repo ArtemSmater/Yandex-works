@@ -7,6 +7,7 @@ import com.example.playlistmaker.di.modules.DomainModule
 import com.example.playlistmaker.di.modules.PresentationModule
 import com.example.playlistmaker.di.modules.ViewModelModule
 import com.example.playlistmaker.domain.usecases.GetThemeUseCase
+import com.example.playlistmaker.presentation.ui.creator.CreatePlaylistFragment
 import com.example.playlistmaker.presentation.ui.media.children.favourite.FavouriteFragment
 import com.example.playlistmaker.presentation.ui.media.children.playlist.PlaylistFragment
 import com.example.playlistmaker.presentation.ui.player.PlayerFragment
@@ -24,6 +25,7 @@ interface ApplicationComponent {
     fun inject(fragment: SettingsFragment)
     fun inject(fragment: FavouriteFragment)
     fun inject(fragment: PlaylistFragment)
+    fun inject(fragment: CreatePlaylistFragment)
     fun getThemeUseCase(): GetThemeUseCase
 
     @Component.Factory

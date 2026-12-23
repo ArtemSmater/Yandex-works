@@ -11,19 +11,23 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.example.playlistmaker.R
 import com.example.playlistmaker.databinding.TrackViewBinding
-import com.example.playlistmaker.domain.entities.Track
-import com.example.playlistmaker.presentation.utils.TrackDiffCallback
-import com.example.playlistmaker.presentation.utils.dpToPx
-import com.example.playlistmaker.presentation.utils.millsToMins
+import com.example.playlistmaker.presentation.entities.ParcelableTrack
+import com.example.playlistmaker.presentation.utils.diffcallbacks.TrackDiffCallback
+import com.example.playlistmaker.presentation.utils.extensions.dpToPx
+import com.example.playlistmaker.presentation.utils.extensions.millsToMins
 
-class TrackAdapter(var onTrackClickListener: ((Track) -> Unit)) :
-    ListAdapter<Track, TrackAdapter.TrackViewHolder>(TrackDiffCallback()) {
+class TrackAdapter(var onTrackClickListener: ((ParcelableTrack) -> Unit)) :
+    ListAdapter<ParcelableTrack, TrackAdapter.TrackViewHolder>(TrackDiffCallback()) {
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
     ): TrackViewHolder {
-        val binding = TrackViewBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = TrackViewBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
         return TrackViewHolder(binding)
     }
 
@@ -41,7 +45,7 @@ class TrackAdapter(var onTrackClickListener: ((Track) -> Unit)) :
     class TrackViewHolder(private val binding: TrackViewBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(model: Track) {
+        fun bind(model: ParcelableTrack) {
             with(binding) {
                 tvTrackName.text = model.trackName
                 tvTrackAuthor.text = model.artistName

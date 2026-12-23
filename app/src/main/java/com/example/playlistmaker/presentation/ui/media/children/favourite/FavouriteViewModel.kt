@@ -3,6 +3,7 @@ package com.example.playlistmaker.presentation.ui.media.children.favourite
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.playlistmaker.domain.usecases.GetFavouriteTracksUseCase
+import com.example.playlistmaker.presentation.utils.extensions.toParcelableTrackList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
@@ -17,22 +18,22 @@ class FavouriteViewModel @Inject constructor(
     val state = getFavouriteTracksUseCase()
         .map { tracks ->
             if (tracks.isEmpty()) {
-                FavouriteUiState.Empty
+                FavouriteUiStates.Empty
             } else {
-                FavouriteUiState.Content(tracks)
+                FavouriteUiStates.Content(tracks.toParcelableTrackList())
             }
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = FavouriteUiState.Content(emptyList())
+            initialValue = FavouriteUiStates.Content(emptyList())
         )
-    private val _effect = MutableSharedFlow<FavouriteUiEffect>(extraBufferCapacity = 1)
+    private val _effect = MutableSharedFlow<FavouriteUiEffects>(extraBufferCapacity = 1)
     val effect = _effect.asSharedFlow()
 
     fun action(action: FavouriteUiActions) {
         when (action) {
             is FavouriteUiActions.TrackClicked -> {
-                _effect.tryEmit(FavouriteUiEffect.OpenPlayer(action.track))
+                _effect.tryEmit(FavouriteUiEffects.OpenPlayer(action.track))
             }
         }
     }

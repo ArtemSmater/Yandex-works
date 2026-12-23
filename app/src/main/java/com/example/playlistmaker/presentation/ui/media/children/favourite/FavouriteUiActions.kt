@@ -1,7 +1,7 @@
 package com.example.playlistmaker.presentation.ui.media.children.favourite
 
-import com.example.playlistmaker.domain.entities.Track
+import com.example.playlistmaker.presentation.entities.ParcelableTrack
 
 sealed interface FavouriteUiActions {
-    class TrackClicked(val track: Track): FavouriteUiActions
+    class TrackClicked(val track: ParcelableTrack): FavouriteUiActions
 }

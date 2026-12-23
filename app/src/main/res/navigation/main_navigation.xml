@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_navigation"
     app:startDestination="@id/mediaFragment">
 
@@ -8,7 +9,8 @@
     <fragment
         android:id="@+id/searchFragment"
         android:name="com.example.playlistmaker.presentation.ui.search.SearchFragment"
-        android:label="SearchFragment" >
+        android:label="SearchFragment"
+        tools:layout="@layout/search_fragment">
         <action
             android:id="@+id/action_searchFragment_to_playerFragment"
             app:destination="@id/playerFragment"
@@ -20,10 +22,18 @@
     <fragment
         android:id="@+id/mediaFragment"
         android:name="com.example.playlistmaker.presentation.ui.media.MediaFragment"
-        android:label="MediaFragment" >
+        android:label="MediaFragment"
+        tools:layout="@layout/media_fragment">
         <action
             android:id="@+id/action_mediaFragment_to_playerFragment"
             app:destination="@id/playerFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+        <action
+            android:id="@+id/action_mediaFragment_to_createPlaylistFragment"
+            app:destination="@id/createPlaylistFragment"
             app:enterAnim="@anim/nav_default_enter_anim"
             app:exitAnim="@anim/nav_default_exit_anim"
             app:popEnterAnim="@anim/nav_default_pop_enter_anim"
@@ -32,13 +42,30 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.playlistmaker.presentation.ui.settings.SettingsFragment"
-        android:label="SettingsFragment" />
+        android:label="SettingsFragment"
+        tools:layout="@layout/settings_fragment"/>
     <fragment
         android:id="@+id/playerFragment"
         android:name="com.example.playlistmaker.presentation.ui.player.PlayerFragment"
-        android:label="PlayerFragment" >
+        android:label="PlayerFragment"
+        tools:layout="@layout/player_fragment">
         <argument
             android:name="track"
-            app:argType="com.example.playlistmaker.domain.entities.Track" />
+            app:argType="com.example.playlistmaker.presentation.entities.ParcelableTrack" />
+        <action
+            android:id="@+id/action_playerFragment_to_createPlaylistFragment"
+            app:destination="@id/createPlaylistFragment"
+            app:enterAnim="@anim/nav_default_enter_anim"
+            app:exitAnim="@anim/nav_default_exit_anim"
+            app:popEnterAnim="@anim/nav_default_pop_enter_anim"
+            app:popExitAnim="@anim/nav_default_pop_exit_anim" />
     </fragment>
+    <argument
+        android:name="track"
+        app:argType="com.example.playlistmaker.presentation.entities.ParcelableTrack" />
+    <fragment
+        android:id="@+id/createPlaylistFragment"
+        android:name="com.example.playlistmaker.presentation.ui.creator.CreatePlaylistFragment"
+        android:label="fragment_create_playlist"
+        tools:layout="@layout/fragment_create_playlist" />
 </navigation>
