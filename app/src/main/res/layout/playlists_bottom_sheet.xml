@@ -35,7 +35,7 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnToCreatePlaylist"
             style="@style/ErrorButtonStyle"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="@dimen/marginAlignXXXLarge"
             android:text="@string/create_playlist"
             android:visibility="visible"
             app:layout_constraintEnd_toEndOf="parent"
