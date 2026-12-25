@@ -2,11 +2,13 @@ package com.example.playlistmaker.presentation.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.playlistmaker.domain.entities.Track
 import com.example.playlistmaker.domain.usecases.AddTrackToSearchHistoryUseCase
 import com.example.playlistmaker.domain.usecases.ClearHistoryUseCase
 import com.example.playlistmaker.domain.usecases.GetHistoryListUseCase
 import com.example.playlistmaker.domain.usecases.GetTrackListUseCase
+import com.example.playlistmaker.presentation.entities.ParcelableTrack
+import com.example.playlistmaker.presentation.utils.extensions.toDomainTrack
+import com.example.playlistmaker.presentation.utils.extensions.toParcelableTrackList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -38,11 +40,11 @@ class SearchViewModel @Inject constructor(
     private val queryValue = MutableStateFlow(EMPTY_STRING_VALUE)
 
     // for ui state subscribers
-    private val _searchViewModelState = MutableStateFlow<SearchUiState>(SearchUiState.Initial)
+    private val _searchViewModelState = MutableStateFlow<SearchUiStates>(SearchUiStates.Initial)
     val state = _searchViewModelState.asStateFlow()
 
     // for effects subscribers
-    private val _searchViewModelEffect = MutableSharedFlow<SearchUiEffect>(extraBufferCapacity = 1)
+    private val _searchViewModelEffect = MutableSharedFlow<SearchUiEffects>(extraBufferCapacity = 1)
     val effect = _searchViewModelEffect.asSharedFlow()
 
     init {
@@ -50,21 +52,21 @@ class SearchViewModel @Inject constructor(
     }
 
 
-    fun uiAction(action: SearchUiAction) {
+    fun uiAction(action: SearchUiActions) {
         when (action) {
-            is SearchUiAction.ClearHistory -> {
+            is SearchUiActions.ClearHistory -> {
                 clearTrackHistory()
             }
 
-            is SearchUiAction.RetryQuery -> {
+            is SearchUiActions.RetryQuery -> {
                 retryQuery()
             }
 
-            is SearchUiAction.TrackClicked -> {
+            is SearchUiActions.TrackClicked -> {
                 trackClicked(action.track)
             }
 
-            is SearchUiAction.FieldChanged -> {
+            is SearchUiActions.FieldChanged -> {
                 fieldChanged(action.s, action.focused)
             }
         }
@@ -73,27 +75,29 @@ class SearchViewModel @Inject constructor(
     private fun fieldChanged(charSequence: CharSequence?, isFocused: Boolean) {
         viewModelScope.launch {
             if (charSequence == null) {
-                _searchViewModelState.value = SearchUiState.Initial
+                _searchViewModelState.value = SearchUiStates.Initial
                 return@launch
             }
 
             if (charSequence.isEmpty() && isFocused && getHistoryListUseCase().isNotEmpty()) {
-                _searchViewModelState.value = SearchUiState.HistoryTracks(getHistoryListUseCase())
+                _searchViewModelState.value = SearchUiStates.HistoryTracks(
+                    getHistoryListUseCase().toParcelableTrackList()
+                )
                 return@launch
             }
 
-            if (_searchViewModelState.value is SearchUiState.HistoryTracks) {
-                _searchViewModelState.value = SearchUiState.WebTracks(emptyList())
+            if (_searchViewModelState.value is SearchUiStates.HistoryTracks) {
+                _searchViewModelState.value = SearchUiStates.WebTracks(emptyList())
             }
 
             queryValue.tryEmit(charSequence.toString())
         }
     }
 
-    private fun trackClicked(track: Track) {
+    private fun trackClicked(track: ParcelableTrack) {
         viewModelScope.launch {
-            addTrackToSearchHistoryUseCase(track)
-            _searchViewModelEffect.emit(SearchUiEffect.OpenPlayer(track))
+            addTrackToSearchHistoryUseCase(track.toDomainTrack())
+            _searchViewModelEffect.emit(SearchUiEffects.OpenPlayer(track))
         }
     }
 
@@ -107,7 +111,7 @@ class SearchViewModel @Inject constructor(
     }
 
     private fun clearTrackHistory() {
-        _searchViewModelState.value = SearchUiState.HistoryTracks(emptyList())
+        _searchViewModelState.value = SearchUiStates.HistoryTracks(emptyList())
         viewModelScope.launch {
             clearHistoryUseCase()
         }
@@ -125,25 +129,25 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    private fun createSearchFlow(query: String): Flow<SearchUiState> {
+    private fun createSearchFlow(query: String): Flow<SearchUiStates> {
         return createSearchRequest(query).takeWhile { query.length > 2 }
     }
 
-    private fun createSearchRequest(query: String): Flow<SearchUiState> = flow {
+    private fun createSearchRequest(query: String): Flow<SearchUiStates> = flow {
         lastQuery = query
-        emit(SearchUiState.Loading)
-        val tracks = getTrackListUseCase(query)
+        emit(SearchUiStates.Loading)
+        val tracks = getTrackListUseCase(query).toParcelableTrackList()
         emit(createSuccessState(tracks))
     }.catch {
         if (it is CancellationException) throw it
-        emit(SearchUiState.Error(SearchFragmentErrors.InternetConnection()))
+        emit(SearchUiStates.Error(SearchFragmentErrors.InternetConnection()))
     }
 
-    private fun createSuccessState(tracks: List<Track>): SearchUiState {
+    private fun createSuccessState(tracks: List<ParcelableTrack>): SearchUiStates {
         return if (tracks.isEmpty()) {
-            SearchUiState.Error(SearchFragmentErrors.EmptyResponse())
+            SearchUiStates.Error(SearchFragmentErrors.EmptyResponse())
         } else {
-            SearchUiState.WebTracks(tracks)
+            SearchUiStates.WebTracks(tracks)
         }
     }
 

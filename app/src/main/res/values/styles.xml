@@ -88,6 +88,36 @@
         <item name="layout_constraintEnd_toEndOf">parent</item>
     </style>
 
+    <style name="PlaylistInputLayout">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColorHint">?attr/colorOnPrimary</item>
+        <item name="hintTextAppearance">@style/YSRegular12</item>
+        <item name="hintTextColor">?attr/colorPrimaryVariant</item>
+        <item name="boxBackgroundColor">?android:attr/colorPrimary</item>
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1dp</item>
+        <item name="maxLines">1</item>
+        <item name="cursorColor">@color/light_blue</item>
+
+        <item name="boxCornerRadiusTopStart">@dimen/marginAlignSmall</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/marginAlignSmall</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/marginAlignSmall</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/marginAlignSmall</item>
+    </style>
+
+    <style name="PlaylistEditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:paddingVertical">@dimen/marginAlignLarge</item>
+        <item name="android:textAppearance">@style/YSRegular16</item>
+        <item name="android:cursorVisible">true</item>
+        <item name="android:textCursorDrawable">@drawable/blue_cursor</item>
+    </style>
+
     <!--fonts-->
     
     <style name="YSMedium22_500">
@@ -108,8 +138,14 @@
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <style name="YSMedium19Bold">
+    <style name="YSMedium19_500">
         <item name="android:textSize">@dimen/textSizeLarge</item>
+        <item name="android:fontFamily">@font/ys_display_medium</item>
+        <item name="android:textFontWeight">500</item>
+    </style>
+
+    <style name="YSMedium16_500">
+        <item name="android:textSize">@dimen/textSizeMedium</item>
         <item name="android:fontFamily">@font/ys_display_medium</item>
         <item name="android:textFontWeight">500</item>
     </style>

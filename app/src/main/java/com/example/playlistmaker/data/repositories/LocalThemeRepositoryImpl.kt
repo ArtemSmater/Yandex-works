@@ -3,7 +3,7 @@ package com.example.playlistmaker.data.repositories
 import android.app.Application
 import com.example.playlistmaker.App
 import com.example.playlistmaker.data.local.cache.StorageClient
-import com.example.playlistmaker.domain.repository.LocalThemeRepository
+import com.example.playlistmaker.domain.repositories.LocalThemeRepository
 import javax.inject.Inject
 
 class LocalThemeRepositoryImpl @Inject constructor(

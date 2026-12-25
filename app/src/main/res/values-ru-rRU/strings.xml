@@ -25,7 +25,19 @@
     <string name="country">Страна</string>
     <string name="favourites_fragment">Избранные треки</string>
     <string name="playlists_fragment">Плейлисты</string>
+    <string name="new_playlist_fragment">Новый плейлист</string>
     <string name="empty_media">Ваша медиатека пуста</string>
     <string name="empty_playlist">Вы не создали ни одного плейлиста</string>
     <string name="create_playlist">Новый плейлист</string>
+    <string name="playlist_title_hint">Название*</string>
+    <string name="playlist_description_hint">Описание</string>
+    <string name="create">Создать</string>
+    <string name="track_existed">Трек уже добавлен в плейлист %s</string>
+    <string name="create_playlist_dialog_title">Завершить создание плейлиста?</string>
+    <string name="create_playlist_dialog_message">Все несохраненные данные будут потеряны</string>
+    <string name="create_playlist_dialog_neutral">Отмена</string>
+    <string name="create_playlist_dialog_positive">Завершить</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+    <string name="playlist_created">Плейлист %s создан</string>
+    <string name="track_added">Добавлено в плейлист %s</string>
 </resources>

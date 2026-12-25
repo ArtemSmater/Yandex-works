@@ -4,8 +4,8 @@ import com.example.playlistmaker.data.local.database.tables.TrackEntity
 import com.example.playlistmaker.data.local.cache.StorageClient
 import com.example.playlistmaker.data.mapper.mapDomainListToEntityList
 import com.example.playlistmaker.data.mapper.mapEntityListToDomainList
-import com.example.playlistmaker.domain.entities.Track
-import com.example.playlistmaker.domain.repository.SearchHistoryRepository
+import com.example.playlistmaker.domain.models.Track
+import com.example.playlistmaker.domain.repositories.SearchHistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

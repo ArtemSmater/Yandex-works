@@ -92,7 +92,7 @@
             android:paddingTop="18dp"
             android:paddingBottom="12dp"
             android:text="@string/last_requests"
-            android:textAppearance="@style/YSMedium19Bold"
+            android:textAppearance="@style/YSMedium19_500"
             android:textColor="?attr/colorOnPrimary"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"

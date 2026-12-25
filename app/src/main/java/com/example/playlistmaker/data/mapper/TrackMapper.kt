@@ -1,54 +1,64 @@
 package com.example.playlistmaker.data.mapper
 
+import com.example.playlistmaker.data.local.database.tables.PlaylistTrackEntity
 import com.example.playlistmaker.data.local.database.tables.TrackEntity
 import com.example.playlistmaker.data.remote.dto.TrackDto
-import com.example.playlistmaker.domain.entities.Track
+import com.example.playlistmaker.domain.models.Track
 
 
-fun TrackDto.mapDtoToDomain(): Track {
-    return Track(
-        getEmptyString(trackId),
-        getEmptyString(previewUrl),
-        getEmptyString(trackName),
-        getEmptyString(artistName),
-        trackTimeMillis?: 0L,
-        getHighQualityLink(getEmptyString(artworkUrl100)),
-        getEmptyString(collectionName),
-        getYear(releaseDate),
-        getEmptyString(primaryGenreName),
-        getEmptyString(country)
-    )
-}
+fun TrackDto.mapDtoToDomain() = Track(
+    getEmptyString(trackId),
+    getEmptyString(previewUrl),
+    getEmptyString(trackName),
+    getEmptyString(artistName),
+    trackTimeMillis ?: 0L,
+    getHighQualityLink(getEmptyString(artworkUrl100)),
+    getEmptyString(collectionName),
+    getYear(releaseDate),
+    getEmptyString(primaryGenreName),
+    getEmptyString(country)
+)
 
-fun Track.mapDomainToEntity(): TrackEntity {
-    return TrackEntity(
-        trackId,
-        previewUrl,
-        trackName,
-        artistName,
-        trackTimeMillis,
-        artworkUrl100,
-        collectionName,
-        releaseDate,
-        primaryGenreName,
-        country
-    )
-}
 
-fun TrackEntity.mapEntityToDomain(): Track {
-    return Track(
-        trackId,
-        previewUrl,
-        trackName,
-        artistName,
-        trackTimeMillis,
-        artworkUrl100,
-        collectionName,
-        releaseDate,
-        primaryGenreName,
-        country
-    )
-}
+fun Track.mapDomainToEntity() = TrackEntity(
+    trackId,
+    previewUrl,
+    trackName,
+    artistName,
+    trackTimeMillis,
+    artworkUrl100,
+    collectionName,
+    releaseDate,
+    primaryGenreName,
+    country
+)
+
+
+fun TrackEntity.mapEntityToDomain() = Track(
+    trackId,
+    previewUrl,
+    trackName,
+    artistName,
+    trackTimeMillis,
+    artworkUrl100,
+    collectionName,
+    releaseDate,
+    primaryGenreName,
+    country
+)
+
+fun Track.toPlaylistModel() = PlaylistTrackEntity(
+    trackId,
+    previewUrl,
+    trackName,
+    artistName,
+    trackTimeMillis,
+    artworkUrl100,
+    collectionName,
+    releaseDate,
+    primaryGenreName,
+    country
+)
 
 fun List<Track>.mapDomainListToEntityList(): List<TrackEntity> = map {
     it.mapDomainToEntity()

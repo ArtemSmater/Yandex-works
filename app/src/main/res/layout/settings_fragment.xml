@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout>
+<layout xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
         xmlns:tools="http://schemas.android.com/tools"
@@ -8,6 +8,14 @@
         android:background="?attr/colorPrimary"
         android:orientation="vertical"
         tools:context=".presentation.ui.settings.SettingsFragment">
+
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/tbSettings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:title="@string/settings"
+            app:titleTextColor="?attr/colorOnPrimary"
+            app:titleTextAppearance="@style/YSMedium22_500" />
 
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/switchTheme"

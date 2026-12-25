@@ -8,6 +8,7 @@
 
         <item name="colorSecondary">?attr/colorPrimaryVariant</item>
         <item name="colorSecondaryVariant">?attr/colorPrimary</item>
+        <item name="colorSecondaryContainer">@color/white</item>
         <item name="colorOnSecondary">?attr/colorPrimaryVariant</item>
 
         <item name="thumbTint">@color/light_blue</item>

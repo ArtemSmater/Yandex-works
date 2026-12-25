@@ -10,6 +10,17 @@
         android:orientation="vertical"
         tools:context=".presentation.ui.media.MediaFragment">
 
+        <androidx.appcompat.widget.Toolbar
+            android:id="@+id/tbMedia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:title="@string/media"
+            app:titleTextAppearance="@style/YSMedium22_500"
+            app:titleTextColor="?attr/colorOnPrimary" />
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tlMedia"
             android:layout_width="match_parent"
@@ -17,7 +28,7 @@
             android:background="?attr/colorPrimary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tbMedia"
             app:tabIndicatorColor="?attr/colorOnPrimary"
             app:tabTextAppearance="@style/YSMedium14_500"
             app:tabTextColor="?attr/colorOnPrimary" />

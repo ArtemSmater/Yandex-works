@@ -2,7 +2,7 @@ package com.example.playlistmaker.presentation.ui.media.children.favourite
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.CreationExtras
-import com.example.playlistmaker.presentation.viewmodelutils.ViewModelCreator
+import com.example.playlistmaker.presentation.utils.factories.ViewModelCreator
 import javax.inject.Inject
 import javax.inject.Provider
 

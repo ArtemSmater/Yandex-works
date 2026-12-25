@@ -51,9 +51,24 @@
     <!--titles-->
     <string name="favourites_fragment">Favourite tracks</string>
     <string name="playlists_fragment">Playlists</string>
+    <string name="new_playlist_fragment">New playlist</string>
 
     <!--messages-->
     <string name="empty_media">Your media is empty</string>
     <string name="empty_playlist">You have not created any playlists</string>
     <string name="create_playlist">Create playlist</string>
+    <string name="playlist_title_hint">Title*</string>
+    <string name="playlist_description_hint">Description</string>
+    <string name="create">Create</string>
+    <string name="playlist_created">Playlist %s created</string>
+    <string name="track_added">Added to playlist %s</string>
+    <string name="track_existed">Track is already in %s</string>
+
+    <!--dialog-->
+    <string name="create_playlist_dialog_title">Are you sure want to exit?</string>
+    <string name="create_playlist_dialog_message">All unsaved data will be lost</string>
+    <string name="create_playlist_dialog_neutral">Cancel</string>
+    <string name="create_playlist_dialog_positive">Confirm</string>
+    <string name="add_to_playlist">Add to playlist</string>
+
 </resources>
